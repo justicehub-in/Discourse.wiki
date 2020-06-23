@@ -14,7 +14,7 @@
 
     * PostgreSQL database server will automatically start and listens on `127.0.0.1:5432`, as can be seen with the `sudo netstat -lnpt | grep postgres` command. (If your Ubuntu server doesn’t have the `netstat` command, you can run `sudo apt install net-tools` command to install it.). If you don’t see any output from the above command, then restart PostgreSQL server with below command
 
-          sudo netstat -lnpt | grep postgres
+          sudo systemctl start postgresql
 
 
     * Create a database for Discourse, and a database user
