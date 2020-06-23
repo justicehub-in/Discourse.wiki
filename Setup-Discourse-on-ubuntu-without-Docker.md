@@ -95,4 +95,204 @@
     * Save and close the file
 
 
-    
+* Start Discourse
+
+    * Install required packages.
+
+           sudo apt install redis-server optipng pngquant jhead jpegoptim gifsicle
+
+    * Edit the production environment config file.
+
+           vi /var/www/discourse/config/environments/production.rb 
+
+    * Add the following code as the fifth line.
+
+           require 'uglifier'
+
+    * Replace line `config.assets.js_compressor = :uglifier` with
+
+           config.assets.js_compressor = Uglifier.new(harmony: true)
+
+    * Save and close the file. Then run the following command to initialize the database. If you see any errors during this step, simply run the command again.
+
+           RAILS_ENV=production /snap/bin/bundle exec rake db:migrate
+
+    * we will compile static assets such as JavaScript, but before doing that, we need to below file.
+
+           vi /var/www/discourse/lib/tasks/assets.rake
+
+    * We need to find the lines that contain brotli and comment them out to disable Brotili compression, because the JavaScript files will be compressed with Gzip. If Gzip and Brotili compression are both enabled, there will be some annoying errors when we compile the assets. Find the following line (line 273) and comment it out.
+
+           brotli(path, max_compress)
+
+    * Save and close the file. Next, run the following command to compile assets.
+
+           RAILS_ENV=production /snap/bin/bundle exec rake assets:precompile
+
+    * Edit the puma.rb file
+
+           vi  /var/www/discourse/config/puma.rb
+
+    * Replace the line `APP_ROOT = '/home/discourse/discourse'` with following
+
+           APP_ROOT = '/var/www/discourse'
+
+    * Save and close the file. Then create the sockets and process ID directory.
+
+           mkdir /var/www/discourse/tmp/sockets/
+           mkdir /var/www/discourse/tmp/pids/ 
+
+    * Start Discourse.
+ 
+           RAILS_ENV=production bundle exec puma -C /var/www/discourse/config/puma.rb
+
+
+    * Discourse would be listening now on Unix socket: /var/www/discourse/tmp/sockets/puma.sock
+
+* Configure Nginx Reverse Proxy
+
+    * Install Nginx web server from the default Ubuntu 18.04 software repository.
+
+            sudo apt install nginx
+
+    * Copy the sample Nginx virtual host configuration file.
+
+            sudo cp /var/www/discourse/config/nginx.sample.conf /etc/nginx/conf.d/discourse.conf
+
+    * Edit the new file.
+
+            vi nano /etc/nginx/conf.d/discourse.conf
+
+    * Find the following lines and comment them out because we are going to use puma.
+
+            upstream discourse {
+            server unix:/var/www/discourse/tmp/sockets/thin.0.sock;
+            server unix:/var/www/discourse/tmp/sockets/thin.1.sock;
+            server unix:/var/www/discourse/tmp/sockets/thin.2.sock;
+            server unix:/var/www/discourse/tmp/sockets/thin.3.sock;}
+
+    * Find the following lines and uncomment them.
+
+            # upstream discourse {
+            #       server unix:/var/www/discourse/tmp/sockets/puma.sock;
+            # }  
+
+     * Find the line `server_name enter.your.web.hostname.here;` and Change the server name. Don’t forget to add DNS A record for the domain name.
+
+            server_name community.example.com;
+
+     * Nginx by default doesn’t support Brotli compression, so comment out the following line.
+
+            brotli_static on;
+
+     * Save and close the file. Create the cache directory.
+
+            sudo mkdir -p /var/nginx/cache/
+
+     * Test Nginx configuration.
+   
+            sudo nginx -t
+
+     * If the test is successful, reload Nginx for the changes to take effect.
+
+            sudo systemctl reload nginx
+
+     * Now you should be able to see the Discourse forum at http://community.example.com.
+
+
+
+* Enable HTTPS
+   
+     * To encrypt HTTP traffic, we can enable HTTPS by installing a free TLS certificate issued from Let’s Encrypt. Run the following command to install Let’s Encrypt client (certbot) on Ubuntu 18.04 server.
+
+            sudo apt install certbot python3-certbot-nginx
+
+
+     * Run the following command to obtain and install TLS certificate.
+
+            sudo certbot --nginx --agree-tos --redirect --hsts --staple-ocsp --email you@example.com -d community.example.com
+
+
+     * The certificate should now be obtained and automatically installed. And you can access Discourse forum via HTTPS `(https://community.example.com)`.
+
+     * If Firefox shows a yellow triangle in the browser address bar, that’s because some images are still served on HTTP protocol. To solve this problem, you can edit the Discourse Nginx configuration file.
+
+            sudo vi /etc/nginx/conf.d/discourse.conf
+
+     * Add the following line in the SSL server block to upgrade insecure requests.
+
+            add_header Content-Security-Policy upgrade-insecure-requests;
+
+     * Save and close the file. And reload Nginx.
+
+            sudo nginx -t
+            sudo systemctl reload nginx
+
+
+* Create Admin Account
+
+     * Go to the discourse directory (/var/www/discourse/) and run the following command to create an admin account.
+
+            RAILS_ENV=production /snap/bin/bundle exec rake admin:create
+
+     * You will be asked to enter an email address and password for the admin account.After that, restart Discourse.
+
+            RAILS_ENV=production bundle exec pumactl -P /var/www/discourse/tmp/pids/puma.pid restart
+
+
+     * Now refresh the Discourse web page and you will be able to login. If you see the 502 bad gateway error, then the restart command wasn’t successful, you need to start Discourse with:
+
+            RAILS_ENV=production bundle exec puma -C /var/www/discourse/config/puma.rb
+
+
+    * Once logged in, you can start the setup wizard. (https://community.example.com/wizard) and follow the instructions to finish the installation. 
+
+
+
+* Configure background Processing Service: Sidekiq
+
+    * Sidekiq is an open source job scheduler. Many tasks, like sending emails, are executed asynchronously by sidekiq. Edit the sidekiq.yml file.`vi /var/www/discourse/config/sidekiq.yml`
+
+    * Add the following lines to the end of the file. This configuration is suitable for a Discourse forum with low user activity and RAM. If there are lots of users activities, consider doubling the concurrency and number of queues.
+
+           production:
+              :concurrency: 2
+              :queues:
+                   - [critical, 4]
+                   - [default, 2]
+                   - [low]
+                   - [ultra_low]   
+
+    * Save and close the file. Then create a Systemd service for sidekiq.
+
+            sudo nano /etc/systemd/system/discourse-sidekiq.service
+
+
+    * Add the following lines in the file. Replace username with your real username.
+
+            [Unit]
+            Description=Discourse sidekiq background processing service
+            After=multi-user.target
+
+            [Service]
+            Type=simple
+            User=username
+            PIDFile=/var/www/discourse/tmp/pids/sidekiq.pid
+            WorkingDirectory=/var/www/discourse
+            Environment=RAILS_ENV=production
+            ExecStart=/snap/bin/bundle exec sidekiq -C config/sidekiq.yml
+            Restart=on-failure
+            RestartSec=5
+
+            [Install]
+            WantedBy=multi-user.target
+
+     * Save and close the file. Then start and enable this service.
+
+            sudo systemctl start discourse-sidekiq
+            sudo systemctl enable discourse-sidekiq
+
+     * Check the status. Make sure it’s runing.
+
+            sudo systemctl status discourse-sidekiq
+
