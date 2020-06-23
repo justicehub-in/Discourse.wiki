@@ -1,3 +1,16 @@
+##### Table of Contents 
+[Configuration](#Configuration)  
+[Add sudo user](#Add a sudo user and switch to new user) 
+[Configure DataBase](#Configure PostgreSQL Database Server)  
+[Install Ruby](#Install Ruby )  
+[Download Discourse](#Download and Configure Discourse)  
+[Start Discourse](#Start Discourse)  
+[Configure Nginx](#Configure Nginx Reverse Proxy) 
+[Enable HTTPS](#Enable HTTPS) 
+[Create Admin Account](#Create Admin Account) 
+[Configure Sidekiq](#Configure background Processing Service: Sidekiq) 
+[Discourse Systemmd](#Create Systemd Service for Discourse)  
+
 ## Configuration
 * Ubuntu 18.04
 
