@@ -373,7 +373,7 @@
            # enable TLS encryption for smtp connections
            smtp_enable_start_tls = true
 
-          # From: address
+           # From: address
            notification_email = notifications@community.linuxbabe.com
 
 
@@ -390,7 +390,7 @@
 
             All outgoing email has been globally disabled by an administrator. No email notifications of any kind will be sent.
 
-you need to go to Settings -> Email, set disable emails to no. Then restart Discourse.
+    * you need to go to Settings -> Email, set disable emails to no. Then restart Discourse.
 
             sudo systemctl restart discourse discourse-sidekiq
 
@@ -417,4 +417,60 @@ you need to go to Settings -> Email, set disable emails to no. Then restart Disc
 
    
 
+* Upgrade Discourse
+
+
+    * To upgrade Discourse, first stop the service.
+
+           sudo systemctl stop discourse
+
+    * Go to the Discourse installation directory.
+
+           cd /var/www/discourse/
+
+    * Get new tags from the Github repository.
+
+           git fetch --tags
+
+    * Before checking out the latest stable version, I recommend backing up the configuration file to your home directory.
+
+           cp config/puma.rb ~
+           cp config/environments/production.rb ~
+           cp config/sidekiq.yml ~
+           cp config/discourse.conf ~
+
+    * Then delete the Gemfile.lock file.
+
+           rm Gemfile.lock
+
+    * And check out the latest stable version. For instance,
+
+           git checkout v2.4.5
+
+    * Install dependencies for the new Discourse version. This process could use a lot of RAM.
+
+           RAILS_ENV=production bundle install --path vendor/bundle/
+
+    * Edit the assets.rake file.
+
+           vi /var/www/discourse/lib/tasks/assets.rake
+
+    * Find the following line (line 273) and comment it out.
+
+           brotli(path, max_compress)
+
+    * Save and close the file. Next, run the following commands to prepare for production.
+
+           RAILS_ENV=production bundle exec rake db:migrate
+           RAILS_ENV=production bundle exec rake assets:precompile
+
+    * Then you can check if the new puma.rb configuration file has added some new lines, compared to the original file. If there’s nothing new, then you can simply replace the file with the original one.
+
+           mv ~/puma.rb /var/www/discourse/config/puma.rb
+           mv ~/production.rb /var/www/discourse/config/environments/production.rb
+           mv ~/sidekiq.yml /var/www/discourse/config/sidekiq.yml
+
+    * Finally, start Discourse.
+
+           sudo systemctl start discourse
 
