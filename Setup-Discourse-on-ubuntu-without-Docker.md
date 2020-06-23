@@ -2,13 +2,13 @@
 * Ubuntu 18.04
 
 ## setup process
-* Add a sudo user and switch to new user
+* #### Add a sudo user and switch to new user
 
       sudo adduser username
       sudo adduser username sudo
       su - username
 
-* Configure PostgreSQL Database Server
+* #### Configure PostgreSQL Database Server
 
       sudo apt install postgresql
 
@@ -33,7 +33,7 @@
            \q
 
 
-* Install Ruby 
+* #### Install Ruby 
 
        sudo apt remove ruby
        sudo apt install snapd
@@ -46,7 +46,7 @@
     * To check your Ruby version number, run `ruby -v`.If this is the first time you install a Snap package on the server, you need to log out and log back in, in order to use the snap version of Ruby.Or you might need to close your console and restart it.
 
 
-* Download and Configure Discourse
+* #### Download and Configure Discourse
 
       sudo apt install git
       git clone https://github.com/discourse/discourse.git
@@ -95,7 +95,7 @@
     * Save and close the file
 
 
-* Start Discourse
+* #### Start Discourse
 
     * Install required packages.
 
@@ -149,7 +149,7 @@
 
     * Discourse would be listening now on Unix socket: /var/www/discourse/tmp/sockets/puma.sock
 
-* Configure Nginx Reverse Proxy
+* #### Configure Nginx Reverse Proxy
 
     * Install Nginx web server from the default Ubuntu 18.04 software repository.
 
@@ -201,7 +201,7 @@
 
 
 
-* Enable HTTPS
+* #### Enable HTTPS
    
      * To encrypt HTTP traffic, we can enable HTTPS by installing a free TLS certificate issued from Let’s Encrypt. Run the following command to install Let’s Encrypt client (certbot) on Ubuntu 18.04 server.
 
@@ -229,7 +229,7 @@
             sudo systemctl reload nginx
 
 
-* Create Admin Account
+* #### Create Admin Account
 
      * Go to the discourse directory (/var/www/discourse/) and run the following command to create an admin account.
 
@@ -249,7 +249,7 @@
 
 
 
-* Configure background Processing Service: Sidekiq
+* #### Configure background Processing Service: Sidekiq
 
     * Sidekiq is an open source job scheduler. Many tasks, like sending emails, are executed asynchronously by sidekiq. Edit the sidekiq.yml file.`vi /var/www/discourse/config/sidekiq.yml`
 
@@ -296,7 +296,7 @@
 
             sudo systemctl status discourse-sidekiq
 
-* Create Systemd Service for Discourse
+* #### Create Systemd Service for Discourse
  
      * First, stop the current Discourse process with
 
@@ -345,7 +345,7 @@
 
 
 
-* Configure SMTP
+* #### Configure SMTP
 
      * Discourse needs to send emails so that visitors can register account on your forum and receive notifications. To edit SMTP settings, open the `discourse.conf` file.
 
@@ -384,7 +384,7 @@
     * Then you can test email sending in your Discourse admin dashboard.
 
 
-* Unable to Send Email
+* #### Unable to Send Email
 
     * If your Discourse instance doesn’t send emails and you see the following message on the Discourse web page,
 
@@ -395,7 +395,7 @@
             sudo systemctl restart discourse discourse-sidekiq
 
 
-* Optimize RAM Usage
+* #### Optimize RAM Usage
 
      * The default puma configuration makes Discourse use a lot of RAM. By default, my Discourse uses 4 workers, 8 minimal threads, 32 maximal threads. If your RAM isn’t enough, the redis server will be stopped. To reduce RAM usage, you can decrease the number of workers and threads in puma.rb file.
 
@@ -417,7 +417,7 @@
 
    
 
-* Upgrade Discourse
+* #### Upgrade Discourse
 
 
     * To upgrade Discourse, first stop the service.
