@@ -296,3 +296,125 @@
 
             sudo systemctl status discourse-sidekiq
 
+* Create Systemd Service for Discourse
+ 
+     * First, stop the current Discourse process with
+
+            cd /var/www/discourse/
+            RAILS_ENV=production /snap/bin/bundle exec pumactl -P /var/www/discourse/tmp/pids/puma.pid stop
+
+     * Then edit the puma.rb file.
+
+            vi /var/www/discourse/config/puma.rb
+
+     * Comment out the following two lines (Add the # symbol at the beginning of each line) because Systemd will handle process ID and daemonization.
+
+            pidfile "#{APP_ROOT}/tmp/pids/puma.pid"
+            daemonize true
+
+     * Next, create a Systemd service for Discourse.
+
+            sudo vi /etc/systemd/system/discourse.service
+
+     * Add the following lines in the file.  Replace username with your real username.
+
+           [Unit]
+           Description=Discourse service
+
+           [Service]
+           Type=simple
+           User=username
+           PIDFile=/var/www/discourse/tmp/pids/puma.pid
+           WorkingDirectory=/var/www/discourse
+           Environment=RAILS_ENV=production
+           ExecStart=/snap/bin/bundle exec puma -C config/puma.rb
+           Restart=on-failure
+           RestartSec=5
+
+           [Install]
+           WantedBy=multi-user.target
+
+     * Save and close the file. Then start and enable this service.
+
+           sudo systemctl start discourse
+           sudo systemctl enable discourse
+
+     * Check the status. Make sure it’s running.
+
+           sudo systemctl status discourse
+
+
+
+* Configure SMTP
+
+     * Discourse needs to send emails so that visitors can register account on your forum and receive notifications. To edit SMTP settings, open the `discourse.conf` file.
+
+           vi /var/www/discourse/config/discourse.conf
+
+     * You can find the following lines to configure SMTP server. Normally you would want to use 587 as the SMTP port.
+
+           # address of smtp server used to send emails
+           smtp_address =
+           # port of smtp server used to send emails        
+           smtp_port = 25
+
+           # domain passed to smtp server
+           smtp_domain =
+
+           # username for smtp server
+           smtp_user_name =
+
+           # password for smtp server
+           smtp_password =
+
+           # smtp authentication mechanism
+           smtp_authentication = plain
+
+           # enable TLS encryption for smtp connections
+           smtp_enable_start_tls = true
+
+          # From: address
+           notification_email = notifications@community.linuxbabe.com
+
+
+    * After saving the SMTP settings, restart Discourse service.
+
+           sudo systemctl restart discourse
+
+    * Then you can test email sending in your Discourse admin dashboard.
+
+
+* Unable to Send Email
+
+    * If your Discourse instance doesn’t send emails and you see the following message on the Discourse web page,
+
+            All outgoing email has been globally disabled by an administrator. No email notifications of any kind will be sent.
+
+you need to go to Settings -> Email, set disable emails to no. Then restart Discourse.
+
+            sudo systemctl restart discourse discourse-sidekiq
+
+
+* Optimize RAM Usage
+
+     * The default puma configuration makes Discourse use a lot of RAM. By default, my Discourse uses 4 workers, 8 minimal threads, 32 maximal threads. If your RAM isn’t enough, the redis server will be stopped. To reduce RAM usage, you can decrease the number of workers and threads in puma.rb file.
+
+            nano /var/www/discourse/config/puma.rb
+
+     * Find the following two lines.
+
+            workers "#{num_workers}"
+            threads 8, 32
+
+     * You can change the values like below, which tells puma to use 2 workers, 4 minimal threads and 16 maximal threads. This setting is suitable for servers with only 1GB RAM.
+
+            workers 2
+            threads 4, 16
+
+    * Save and close the file. Then restart the Discourse service.
+
+            sudo systemctl restart discourse
+
+   
+
+
