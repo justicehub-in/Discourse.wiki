@@ -61,7 +61,38 @@
           /snap/bin/gem install bundler
           sudo apt-get install gcc build-essential ruby-dev libxslt-dev libxml2-dev zlib1g-dev libpq-dev imagemagick
           RAILS_ENV=production /snap/bin/bundle config set path '/var/www/discourse/vendor/bundle/'
-          RAILS_ENV=production /snap/bin/bundle install          
+          RAILS_ENV=production /snap/bin/bundle install    
+
+   * Copy the default configuration file to a new file.
+ 
+          cp config/discourse_defaults.conf config/discourse.conf   
+
+   * Edit the new file
+
+          vi config/discourse.conf   
+
+   * Configure the database connection
+
+          # host address for db server
+          # This is set to blank so it tries to use sockets first
+          db_host = localhost
+
+          # port running db server, no need to set it
+          db_port = 5432
+
+          # database name running discourse
+          db_name = discourse
+
+          # username accessing database
+          db_username = discourse_user
+
+          # password used to access the db
+          db_password = your_password
+
+          # hostname running the forum
+          hostname = "community.example.com"
+
+    * Save and close the file
 
 
     
