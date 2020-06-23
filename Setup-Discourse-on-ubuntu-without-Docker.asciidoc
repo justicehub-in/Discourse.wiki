@@ -1,0 +1,9 @@
+## Configuration
+* Ubuntu 18.04
+
+## setup process
+* Add a sudo user and switch to new user
+
+     sudo adduser username
+     sudo adduser username sudo
+     su - username
