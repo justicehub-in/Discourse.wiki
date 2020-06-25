@@ -423,8 +423,32 @@
 
             sudo systemctl restart discourse discourse-sidekiq
 
-    * If you getting error `There was a problem sending the test email. Please double-check your mail settings, verify that your host is not blocking mail connections, and try again.` while sending test mail please use (https://meta.discourse.org/t/troubleshooting-email-on-a-new-discourse-install/16326/2) to troubleshoot.
+    * If you are getting error `There was a problem sending the test email. Please double-check your mail settings, verify that your host is not blocking mail connections, and try again.` while sending test mail please use (https://meta.discourse.org/t/troubleshooting-email-on-a-new-discourse-install/16326/2) to troubleshoot.
 
+    * If you are using gmail mail server try below steps to troubleshoot.
+
+            - you might receive a mail from google for security alert. Go to your mail and verify it. 
+            - Go to `https://www.google.com/settings/security/lesssecureapps` and enable lesssecureapps access for your gmail account.
+            - Go to `http://www.google.com/accounts/DisplayUnlockCaptcha`, login with your gmail account and click continue.
+            - wait for 5 mins and try re-sending test mail.
+
+    * If you are able to send test mails, but not other mails e.g. invitation, registration mail, then probably there is some problem with your sidekiq configuration. Please go to `https://discourse.justicehub.in/sidekiq`, go to 'busy' tab and check if there are any tasks failed or pending.
+
+            - vi /var/www/discourse/config/sidekiq.yml
+            - make sure your configuration looks something like below
+                   production:
+                     :concurrency: 2
+                     :queues:
+                        - [critical, 4]
+                        - [default, 2]
+                        - [low]
+                        - [ultra_low]
+            - double check it says 'production' and not 'development' in above configuration
+            - save and close the file 
+            - sudo systemctl restart discourse-sidekiq
+            - sudo systemctl restart discourse
+            - wait for a minute and then retry sending the mail.   
+ 
 
 * #### Optimize RAM Usage
 
