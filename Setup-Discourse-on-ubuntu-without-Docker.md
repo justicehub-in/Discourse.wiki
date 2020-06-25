@@ -107,7 +107,7 @@
           db_password = your_password
 
           # hostname running the forum
-          hostname = "community.example.com"
+          hostname = "discourse.justicehub.in"
 
     * Save and close the file
 
@@ -196,7 +196,7 @@
 
      * Find the line `server_name enter.your.web.hostname.here;` and Change the server name. Don’t forget to add DNS A record for the domain name.
 
-            server_name community.example.com;
+            server_name discourse.justicehub.in;
 
      * Nginx by default doesn’t support Brotli compression, so comment out the following line.
 
@@ -214,7 +214,7 @@
 
             sudo systemctl reload nginx
 
-     * Now you should be able to see the Discourse forum at http://community.example.com.
+     * Now you should be able to see the Discourse forum at http://discourse.justicehub.in
 
 
 
@@ -227,10 +227,10 @@
 
      * Run the following command to obtain and install TLS certificate.
 
-            sudo certbot --nginx --agree-tos --redirect --hsts --staple-ocsp --email you@example.com -d community.example.com
+            sudo certbot --nginx --agree-tos --redirect --hsts --staple-ocsp --email you@example.com -d discourse.justicehub.in
 
 
-     * The certificate should now be obtained and automatically installed. And you can access Discourse forum via HTTPS `(https://community.example.com)`.
+     * The certificate should now be obtained and automatically installed. And you can access Discourse forum via HTTPS `(https://discourse.justicehub.in)`.
 
      * If Firefox shows a yellow triangle in the browser address bar, that’s because some images are still served on HTTP protocol. To solve this problem, you can edit the Discourse Nginx configuration file.
 
@@ -262,7 +262,7 @@
             RAILS_ENV=production bundle exec puma -C /var/www/discourse/config/puma.rb
 
 
-    * Once logged in, you can start the setup wizard. (https://community.example.com/wizard) and follow the instructions to finish the installation. 
+    * Once logged in, you can start the setup wizard. (https://discourse.justicehub.in/wizard) and follow the instructions to finish the installation. 
 
 
 
@@ -368,30 +368,42 @@
 
            vi /var/www/discourse/config/discourse.conf
 
-     * You can find the following lines to configure SMTP server. Normally you would want to use 587 as the SMTP port.
+     * You can find the following lines to configure SMTP server. Normally you would want to use 587 as the SMTP port. The below is an example configuration for gmail as your mail server. Use the configuration provided by your mail server below.
+
+           # hostname running the forum
+           hostname = "discourse.justicehub.in"
+
+           # backup hostname mainly for cdn use
+           backup_hostname =
 
            # address of smtp server used to send emails
-           smtp_address =
-           # port of smtp server used to send emails        
-           smtp_port = 25
+           smtp_address = "smtp.gmail.com"
+
+           # port of smtp server used to send emails
+           smtp_port = 587
 
            # domain passed to smtp server
            smtp_domain =
 
            # username for smtp server
-           smtp_user_name =
+           smtp_user_name = 'tech@justicehub.in'
 
            # password for smtp server
-           smtp_password =
+           smtp_password = 'password'
 
            # smtp authentication mechanism
-           smtp_authentication = plain
+           smtp_authentication = login
 
            # enable TLS encryption for smtp connections
            smtp_enable_start_tls = true
 
+           # mode for verifying smtp server certificates
+           # to disable, set to 'none'
+           smtp_openssl_verify_mode = 'none'
+
            # From: address
-           notification_email = notifications@community.linuxbabe.com
+           notification_email = "info@justicehub.in"
+
 
 
     * After saving the SMTP settings, restart Discourse service.
@@ -410,6 +422,8 @@
     * you need to go to Settings -> Email, set disable emails to no. Then restart Discourse.
 
             sudo systemctl restart discourse discourse-sidekiq
+
+    * If you getting error `There was a problem sending the test email. Please double-check your mail settings, verify that your host is not blocking mail connections, and try again.` while sending test mail please use (https://meta.discourse.org/t/troubleshooting-email-on-a-new-discourse-install/16326/2) to troubleshoot.
 
 
 * #### Optimize RAM Usage
