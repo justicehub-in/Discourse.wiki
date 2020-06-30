@@ -9,7 +9,7 @@
 [Enable HTTPS](#enable-https)  
 [Create Admin Account](#Create-admin-account)  
 [Configure Sidekiq](#configure-background-processing-service:-sidekiq)  
-[Discourse Systemmd](#create-systemd-service-for-discourse)  
+[Discourse Systemd](#create-systemd-service-for-discourse)  
 [Configure SMTP](#configure-smtp)  
 [Email Troubleshoot](#unable-to-send-email)  
 [Optimize RAM Usage](#optimize-ram-usage)  
