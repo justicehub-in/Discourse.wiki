@@ -134,7 +134,7 @@
 
            RAILS_ENV=production /snap/bin/bundle exec rake db:migrate
 
-    * we will compile static assets such as JavaScript, but before doing that, we need to below file.
+    * we will compile static assets such as JavaScript, but before doing that, we need to edit below file.
 
            vi /var/www/discourse/lib/tasks/assets.rake
 
