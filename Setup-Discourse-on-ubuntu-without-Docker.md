@@ -164,7 +164,22 @@
            RAILS_ENV=production bundle exec puma -C /var/www/discourse/config/puma.rb
 
 
-    * Discourse would be listening now on Unix socket: /var/www/discourse/tmp/sockets/puma.sock
+    * Discourse would be listening now on Unix socket: /var/www/discourse/tmp/sockets/puma.sock. Sample output:
+
+           [24161] Puma starting in cluster mode...
+           [24161] * Version 4.3.1 (ruby 2.6.6-p146), codename: Mysterious Traveller
+           [24161] * Min threads: 8, max threads: 32
+           [24161] * Environment: development
+           [24161] * Process workers: 4
+           [24161] * Preloading application
+           [24161] * Listening on unix:///var/www/discourse/tmp/sockets/puma.sock
+           [24161] ! WARNING: Detected 4 Thread(s) started in app boot:
+           [24161] ! #<Thread:0x000055c7d2b72d08@/var/www/discourse/vendor/bundle/ruby/2.6.0/gems/concurrent-ruby-1.1.6/lib/concurrent-            ruby/concurrent/atomic/ruby_thread_local_var.rb:38 sleep_forever> - /var/www/discourse/vendor/bundle/ruby/2.6.0/gems/concurrent-ruby-1.1.6/lib/concurrent-ruby/concurrent/atomic/ruby_thread_local_var.rb:40:in `pop'
+           [24161] ! #<Thread:0x000055c7d543cfb8@/var/www/discourse/vendor/bundle/ruby/2.6.0/gems/message_bus-2.2.3/lib/message_bus.rb:667    sleep> - /var/www/discourse/vendor/bundle/ruby/2.6.0/gems/redis-4.1.3/lib/redis/connection/ruby.rb:68:in `select'
+           [24161] ! #<Thread:0x000055c7d543cd88@/var/www/discourse/vendor/bundle/ruby/2.6.0/gems/message_bus-2.2.3/lib/message_bus/timer_thread.rb:38 sleep> - /var/www/discourse/vendor/bundle/ruby/2.6.0/gems/message_bus-2.2.3/lib/message_bus/timer_thread.rb:123:in `sleep'
+           [24161] ! #<Thread:0x000055c7d5f04680@lib/discourse.rb:708 sleep> - lib/discourse.rb:711:in `sleep'
+           [24161] * Daemonizing...
+
 
 * #### Configure Nginx Reverse Proxy
 
