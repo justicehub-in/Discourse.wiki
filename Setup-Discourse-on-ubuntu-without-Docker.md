@@ -193,7 +193,7 @@
 
     * Edit the new file.
 
-            vi nano /etc/nginx/conf.d/discourse.conf
+            sudo vi /etc/nginx/conf.d/discourse.conf
 
     * Find the following lines and comment them out because we are going to use puma.
 
